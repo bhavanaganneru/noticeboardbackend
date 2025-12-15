@@ -21,69 +21,43 @@ const readNotices = () =>
 const writeNotices = (data) =>
   fs.writeFileSync(DATA_FILE, JSON.stringify(data, null, 2));
 
+/* ---------- ROUTES ---------- */
+
+// Health check
 app.get("/", (req, res) => {
-  res.send(`
-    <!DOCTYPE html>
-    <html>
-    <head>
-      <title>Smart Notice Board</title>
-      <style>
-        body {
-          font-family: Arial, sans-serif;
-          background: #f4f6f8;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          height: 100vh;
-        }
-        .card {
-          background: white;
-          padding: 40px;
-          border-radius: 10px;
-          box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-          text-align: center;
-        }
-        h1 {
-          color: #2c3e50;
-        }
-        p {
-          color: #555;
-        }
-      </style>
-    </head>
-    <body>
-      <div class="card">
-        <h1>📢 Smart Notice Board</h1>
-        <p>Live Backend Service</p>
-        <p>Status: <b>Running Successfully ✅</b></p>
-      </div>
-    </body>
-    </html>
-  `);
+  res.send("Smart Notice Board Backend (File Mode) ✅");
 });
 
-
+// Get all notices
 app.get("/notices", (req, res) => {
   res.json(readNotices());
 });
 
+// Add new notice
 app.post("/notices", (req, res) => {
   const notices = readNotices();
-  notices.push({ id: Date.now(), ...req.body });
+  const newNotice = { id: Date.now(), ...req.body };
+  notices.push(newNotice);
   writeNotices(notices);
-  res.json({ message: "Notice saved" });
+  res.json({ message: "Notice saved", notice: newNotice });
 });
 
+// ✅ DELETE notice (THIS WAS MISSING ON RENDER)
 app.delete("/notices/:id", (req, res) => {
   const id = Number(req.params.id);
 
   const notices = readNotices();
-  const updatedNotices = notices.filter(n => n.id !== id);
+  const updated = notices.filter(n => n.id !== id);
 
-  writeNotices(updatedNotices);
+  if (updated.length === notices.length) {
+    return res.status(404).json({ message: "Notice not found" });
+  }
+
+  writeNotices(updated);
   res.json({ message: "Notice deleted" });
 });
 
+/* ---------- START ---------- */
 
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
