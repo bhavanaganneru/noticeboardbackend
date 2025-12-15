@@ -74,6 +74,17 @@ app.post("/notices", (req, res) => {
   res.json({ message: "Notice saved" });
 });
 
+app.delete("/notices/:id", (req, res) => {
+  const id = Number(req.params.id);
+
+  const notices = readNotices();
+  const updatedNotices = notices.filter(n => n.id !== id);
+
+  writeNotices(updatedNotices);
+  res.json({ message: "Notice deleted" });
+});
+
+
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Server running on port ${PORT}`);
 });
